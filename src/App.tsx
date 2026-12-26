@@ -16,6 +16,7 @@ import { DarkModeProvider } from "./context/DarkModeContext";
 import Notes from "./pages/Notes";
 import TrelloDashboard from "./pages/TrelloDashboard";
 import BookMarksManager from "./pages/BookMarksManager";
+import Jobs from "./pages/Jobs";
 
 
 const queryClient = new QueryClient();
@@ -41,6 +42,7 @@ function App() {
                 <Route path="/project/:id" element={<ProjectDetail />} />
                 <Route path="/notes" element={<Notes />} />
                 <Route path="/bookmarks" element={<BookMarksManager />} />
+                <Route path="/jobs" element={<Jobs />} />
                 <Route path="/trello" element={<TrelloDashboard />} />
               </Route>
              

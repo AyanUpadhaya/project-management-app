@@ -5,6 +5,7 @@ import {
   NotebookIcon,
   Sun,
   Bookmark,
+  Briefcase,
   Menu,
   X,
 } from "lucide-react";
@@ -37,7 +38,7 @@ const DashboardLayout = () => {
             </Link>
 
             {/* Desktop Navigation */}
-            <div className="hidden md:flex gap-3 items-center">
+            <div className="hidden lg:flex gap-3 items-center">
               <Button
                 onClick={toggleDarkMode}
                 className={`p-2 rounded-lg transition-colors cursor-pointer ${
@@ -70,6 +71,14 @@ const DashboardLayout = () => {
                 <span>Trello</span>
               </Button>
               <Button
+                onClick={() => navigate("/jobs")}
+                variant="default"
+                className="flex items-center gap-2 px-4 py-2 bg-violet-600 text-white font-medium rounded-lg hover:bg-violet-700 transition-colors"
+              >
+                <Briefcase className="w-4 h-4 text-white" />
+                <span>Jobs</span>
+              </Button>
+              <Button
                 onClick={() => navigate("/notes")}
                 variant="default"
                 className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors"
@@ -90,7 +99,7 @@ const DashboardLayout = () => {
             </div>
 
             {/* Mobile Navigation */}
-            <div className="flex md:hidden items-center gap-2">
+            <div className="flex lg:hidden items-center gap-2">
               <Button
                 onClick={toggleDarkMode}
                 className={`p-2 rounded-lg transition-colors cursor-pointer ${
@@ -124,7 +133,7 @@ const DashboardLayout = () => {
 
         {/* Mobile Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-border/40 bg-background/95 p-4">
+          <div className="lg:hidden border-t border-border/40 bg-background/95 p-4">
             <div className="flex flex-col gap-2">
               <Button
                 onClick={() => {
@@ -147,6 +156,17 @@ const DashboardLayout = () => {
               >
                 <BookIcon className="w-4 h-4 text-white"></BookIcon>
                 <span>Trello</span>
+              </Button>
+              <Button
+                onClick={() => {
+                  navigate("/jobs");
+                  setMobileMenuOpen(false);
+                }}
+                variant="default"
+                className="justify-start w-full flex items-center gap-2 px-4 py-2 bg-violet-600 text-white font-medium rounded-lg hover:bg-violet-700 transition-colors"
+              >
+                <Briefcase className="w-4 h-4 text-white" />
+                <span>Jobs</span>
               </Button>
               <Button
                 onClick={() => {

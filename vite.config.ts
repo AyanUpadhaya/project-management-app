@@ -13,6 +13,16 @@ export default defineConfig({
         target: "http://localhost:8888",
         changeOrigin: true,
       },
+      "/api/jobs/arbeitnow": {
+        target: "https://www.arbeitnow.com",
+        changeOrigin: true,
+        rewrite: () => "/api/job-board-api",
+      },
+      "/api/jobs/remoteok": {
+        target: "https://remoteok.com",
+        changeOrigin: true,
+        rewrite: () => "/api",
+      },
     },
   },
   plugins: [react(), tailwindcss()],
