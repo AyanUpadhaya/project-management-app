@@ -4,12 +4,13 @@ import { useDarkMode } from '@/context/DarkModeContext';
 interface DeleteConfirmModalProps {
   isOpen: boolean;
   title: string;
+  itemType?: string;
   onConfirm: () => void;
   onCancel: () => void;
   isDeleting?: boolean;
 }
 
-function DeleteConfirmModal({ isOpen, title, onConfirm, onCancel, isDeleting = false }: DeleteConfirmModalProps) {
+function DeleteConfirmModal({ isOpen, title, itemType = 'Note', onConfirm, onCancel, isDeleting = false }: DeleteConfirmModalProps) {
   const { isDark } = useDarkMode();
 
   if (!isOpen) return null;
@@ -22,7 +23,7 @@ function DeleteConfirmModal({ isOpen, title, onConfirm, onCancel, isDeleting = f
         <div className="flex items-center gap-3 mb-4">
           <AlertTriangle className="w-6 h-6 text-red-600" />
           <h2 className={`text-lg font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
-            Delete Note
+            Delete {itemType}
           </h2>
         </div>
 
@@ -34,7 +35,7 @@ function DeleteConfirmModal({ isOpen, title, onConfirm, onCancel, isDeleting = f
           <button
             onClick={onCancel}
             disabled={isDeleting}
-            className={`flex-1 px-4 py-2 rounded-lg font-medium transition-colors ${
+            className={`flex-1 cursor-pointer px-4 py-2 rounded-lg font-medium transition-colors ${
               isDark
                 ? 'bg-slate-700 text-slate-300 hover:bg-slate-600 disabled:opacity-50'
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200 disabled:opacity-50'
@@ -45,7 +46,7 @@ function DeleteConfirmModal({ isOpen, title, onConfirm, onCancel, isDeleting = f
           <button
             onClick={onConfirm}
             disabled={isDeleting}
-            className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 disabled:bg-slate-500 disabled:cursor-not-allowed transition-colors"
+            className="flex-1 cursor-pointer px-4 py-2 bg-red-600 text-white rounded-lg font-medium hover:bg-red-700 disabled:bg-slate-500 disabled:cursor-not-allowed transition-colors"
           >
             {isDeleting ? 'Deleting...' : 'Delete'}
           </button>

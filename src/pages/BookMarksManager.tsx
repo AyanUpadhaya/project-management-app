@@ -95,8 +95,13 @@ import {
 import { cn } from "@/lib/utils";
 import { useBookMarks } from "@/api/querysApi";
 import { useAuth } from "@/context/AuthProvider";
-import { useCreateBookmark, useUpdateBookmark } from "@/api/mutationsApi";
+import {
+  useCreateBookmark,
+  useDeleteBookmark,
+  useUpdateBookmark,
+} from "@/api/mutationsApi";
 import { useToast } from "@/hooks/use-toast";
+import DeleteConfirmModal from "@/components/DeleteConfirmModal";
 
 type SortOption = "newest" | "oldest" | "most-visited" | "alphabetical";
 
@@ -321,7 +326,7 @@ function FilterBar(props: {
                   : "text-muted-foreground",
               )}
             />
-            <Label htmlFor="fav-only" className="text-sm">
+            <Label htmlFor="fav-only" className="cursor-pointer text-sm">
               Favorites
             </Label>
             <Switch
@@ -738,7 +743,7 @@ function BookmarkDetailsSheet({
                   href={bookmark.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-2 block break-all rounded-md border border-input bg-muted/40 px-3 py-2 font-mono text-xs text-primary hover:bg-muted/70"
+                  className="mt-2 block cursor-pointer break-all rounded-md border border-input bg-muted/40 px-3 py-2 font-mono text-xs text-primary hover:bg-muted/70"
                 >
                   {bookmark.url}
                 </a>
@@ -849,12 +854,13 @@ export default function BookMarksManager() {
   const { data, isLoading } = useBookMarks(user?.id);
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
   const createBookMarkMutation = useCreateBookmark();
+  const deleteBookMarkMutation = useDeleteBookmark();
   const updateBookMarkMutation = useUpdateBookmark();
 
   const { toast } = useToast();
 
   useEffect(() => {
-    if (data && data.length > 0) {
+    if (data) {
       setBookmarks(data);
     }
   }, [data]);
@@ -868,6 +874,7 @@ export default function BookMarksManager() {
   const [editing, setEditing] = useState<Bookmark | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [detailsId, setDetailsId] = useState<string | null>(null);
+  const [bookmarkToDelete, setBookmarkToDelete] = useState<Bookmark | null>(null);
 
   const mutation = editing ? updateBookMarkMutation : createBookMarkMutation;
 
@@ -935,8 +942,34 @@ export default function BookMarksManager() {
     });
   };
 
-  const deleteBookmark = (id: string) =>
-    setBookmarks((prev) => prev.filter((b) => b.id !== id));
+  const requestBookmarkDelete = (id: string) => {
+    const bookmark = bookmarks.find((item) => item.id === id);
+    if (bookmark) setBookmarkToDelete(bookmark);
+  };
+
+  const confirmBookmarkDelete = async () => {
+    if (!bookmarkToDelete) return;
+
+    try {
+      await deleteBookMarkMutation.mutateAsync({
+        id: bookmarkToDelete.id,
+        userId: user?.id,
+      });
+      toast({
+        title: "Success",
+        description: "Bookmark deleted successfully!",
+      });
+      setBookmarkToDelete(null);
+      setDetailsId(null);
+    } catch (error) {
+      toast({
+        title: "Error",
+        description:
+          error instanceof Error ? error.message : "Failed to delete bookmark",
+      });
+    }
+  };
+
   const copyUrl = (url: string) => {
     if (typeof navigator !== "undefined")
       navigator.clipboard?.writeText(url).catch(() => {});
@@ -1093,7 +1126,7 @@ export default function BookMarksManager() {
                             e.stopPropagation();
                             toggleFavorite(bookmark.id);
                           }}
-                          className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-warning"
+                          className="cursor-pointer rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-warning"
                           aria-label="Toggle favorite"
                         >
                           {bookmark?.is_favorite ? (
@@ -1203,7 +1236,7 @@ export default function BookMarksManager() {
                                 : "Favorite"}
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              onClick={() => deleteBookmark(bookmark?.id)}
+                              onClick={() => requestBookmarkDelete(bookmark?.id)}
                               className="text-destructive focus:text-destructive"
                             >
                               <Trash2 className="size-3.5" /> Delete
@@ -1235,32 +1268,23 @@ export default function BookMarksManager() {
             openEdit(b);
           }}
           onDelete={(id) => {
-            deleteBookmark(id);
-            setDetailsId(null);
+            requestBookmarkDelete(id);
           }}
           openBookMark={openBookMark}
+        />
+        <DeleteConfirmModal
+          isOpen={!!bookmarkToDelete}
+          title={bookmarkToDelete?.title ?? ""}
+          itemType="Bookmark"
+          onConfirm={confirmBookmarkDelete}
+          onCancel={() => setBookmarkToDelete(null)}
+          isDeleting={deleteBookMarkMutation.isPending}
         />
       </div>
     </TooltipProvider>
   );
 }
 
-// function useThemeToggle() {
-//   const [isDark, setIsDark] = useState(false);
-
-//   useEffect(() => {
-//     setIsDark(document.documentElement.classList.contains("dark"));
-//   }, []);
-
-//   const toggle = () => {
-//     const next = !isDark;
-//     setIsDark(next);
-//     document.documentElement.classList.toggle("dark", next);
-//     localStorage.setItem("theme", next ? "dark" : "light");
-//   };
-
-//   return { isDark, toggle };
-// }
 
 /* ---------- CSV helpers ---------- */
 

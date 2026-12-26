@@ -6,7 +6,8 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   server: {
     host: true,
-    port: 8080,
+    // port: 8080,
+    port: 5173,
     proxy: {
       "/v1/functions": {
         target: "http://localhost:8888",
