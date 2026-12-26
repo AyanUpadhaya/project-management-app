@@ -17,7 +17,7 @@ import { getCurrentUser } from "@/services/authService";
 import { useToast } from "@/hooks/use-toast";
 import TodoList from "./TodoList";
 import { useGetProject, useTodos } from "@/api/querysApi";
-import type { Todo } from "@/types";
+import type { PriorityLevel, Todo } from "@/types";
 import {
   useCreateTodo,
   useDeleteProject,
@@ -27,6 +27,15 @@ import {
 } from "@/api/mutationsApi";
 import { useAuth } from "@/context/AuthProvider";
 import Loading from "./Loading";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+type PriorityFilter = "all" | PriorityLevel;
 
 export default function ProjectDetail() {
   const { user } = useAuth();
@@ -39,8 +48,16 @@ export default function ProjectDetail() {
   const updateTodoMutation = useUpdateTodo();
   const deleteTodoMutation = useDeleteTodo(id, user?.id);
   const [notes, setNotes] = useState<string>("");
+  const [priorityFilter, setPriorityFilter] = useState<PriorityFilter>("all");
   const { data: todos } = useTodos(id, user?.id);
   const { toast } = useToast();
+  const allTodos = todos ?? [];
+  const completedCount = allTodos.filter((todo) => todo.completed).length;
+  const incompleteCount = allTodos.length - completedCount;
+  const filteredTodos =
+    priorityFilter === "all"
+      ? allTodos
+      : allTodos.filter((todo) => todo.priority === priorityFilter);
 
   useEffect(()=>{
     if(project?.notes){
@@ -227,9 +244,54 @@ export default function ProjectDetail() {
         </div>
       </div>
       <div className="mt-4 space-y-4 flex-1">
-        <h2 className="text-2xl font-semibold">Todos</h2>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <h2 className="text-2xl font-semibold">Todos</h2>
+          <div className="flex items-center gap-2">
+            <label
+              htmlFor="todo-priority-filter"
+              className="whitespace-nowrap text-sm text-muted-foreground"
+            >
+              Filter by priority
+            </label>
+            <Select
+              value={priorityFilter}
+              onValueChange={(value) =>
+                setPriorityFilter(value as PriorityFilter)
+              }
+            >
+              <SelectTrigger id="todo-priority-filter" className="w-40">
+                <SelectValue placeholder="All priorities" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All priorities</SelectItem>
+                <SelectItem value="high">High</SelectItem>
+                <SelectItem value="medium">Medium</SelectItem>
+                <SelectItem value="low">Low</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <div className="rounded-lg border border-border bg-card p-4">
+            <p className="text-sm text-muted-foreground">Total todos</p>
+            <p className="mt-1 text-2xl font-semibold">{allTodos.length}</p>
+          </div>
+          <div className="rounded-lg border border-border bg-card p-4">
+            <p className="text-sm text-muted-foreground">Completed</p>
+            <p className="mt-1 text-2xl font-semibold">{completedCount}</p>
+          </div>
+          <div className="rounded-lg border border-border bg-card p-4">
+            <p className="text-sm text-muted-foreground">Incomplete</p>
+            <p className="mt-1 text-2xl font-semibold">{incompleteCount}</p>
+          </div>
+        </div>
+        {filteredTodos.length === 0 && allTodos.length > 0 && (
+          <p className="text-sm text-muted-foreground">
+            No todos found for this priority.
+          </p>
+        )}
         <TodoList
-          todos={todos ?? []}
+          todos={filteredTodos}
           onUpdate={handleUpdateTodo}
           onAdd={handleAddTodo}
           onDelete={handleDeleteTodo}
